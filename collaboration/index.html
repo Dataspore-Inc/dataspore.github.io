@@ -402,6 +402,24 @@
             transform: translateY(-1px);
         }
 
+        .thanks-card {
+            background: rgba(9, 13, 22, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 10px;
+            padding: 28px;
+        }
+
+        .thanks-card h3 {
+            margin: 0 0 10px;
+            color: var(--text-heading);
+            font-size: 1.35rem;
+        }
+
+        .thanks-card p {
+            margin: 0 0 20px;
+            color: var(--text-muted);
+        }
+
         footer {
             margin-top: 72px;
             padding-top: 28px;
@@ -584,7 +602,7 @@
             If any of the scenarios above sound familiar—or if your biggest data headache isn't listed yet—we would value 15 minutes of your perspective.
         </p>
 
-        <form action="https://formspree.io/f/mdkqqrnj" method="POST">
+        <form id="discovery-form" action="https://formspree.io/f/mdkqqrnj" method="POST">
             <div class="form-row">
                 <div class="form-group">
                     <label for="full-name">Full Name</label>
@@ -648,8 +666,16 @@
                 <textarea id="pain-story" name="pain_story" rows="4" placeholder="Even a two-sentence summary helps shape our research..." required></textarea>
             </div>
 
-            <button type="submit" class="btn-primary">Share Perspective &amp; Request a 15-Min Call</button>
+            <button type="submit" id="submit-btn" class="btn-primary">Share Perspective &amp; Request a 15-Min Call</button>
         </form>
+
+        <div id="discovery-thanks" class="thanks-card" style="display: none;">
+            <h3>Got it—thanks for sharing what's slowing your team down.</h3>
+            <p>If you'd like to walk through it live, grab a 15-minute slot below with your details pre-filled. Otherwise, I'll follow up directly from james@dataspore.net.</p>
+            <a id="booking-link" class="btn-primary" href="https://calendly.com/james-dataspore/dataspore-inc-15-minute-discovery-call" target="_blank" rel="noopener">
+                Pick a 15-Min Slot
+            </a>
+        </div>
     </section>
 
     <footer>
@@ -657,6 +683,51 @@
         <span>Direct contact: <a href="mailto:james@dataspore.net">james@dataspore.net</a></span>
     </footer>
 </div>
+
+<script>
+    const discoveryForm = document.getElementById("discovery-form");
+    const discoveryThanks = document.getElementById("discovery-thanks");
+    const bookingLink = document.getElementById("booking-link");
+    const submitBtn = document.getElementById("submit-btn");
+    const CALENDLY_URL = "https://calendly.com/james-dataspore/dataspore-inc-15-minute-discovery-call";
+
+    discoveryForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const originalText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+
+        const formData = new FormData(discoveryForm);
+
+        try {
+            const response = await fetch(discoveryForm.action, {
+                method: "POST",
+                body: formData,
+                headers: { Accept: "application/json" }
+            });
+
+            if (!response.ok) {
+                throw new Error("Formspree rejected the submission.");
+            }
+
+            const name = (formData.get("full_name") || "").toString().trim();
+            const email = (formData.get("email") || "").toString().trim();
+            const params = new URLSearchParams();
+            if (name) params.set("name", name);
+            if (email) params.set("email", email);
+
+            bookingLink.href = params.toString() ? `${CALENDLY_URL}?${params.toString()}` : CALENDLY_URL;
+
+            discoveryForm.style.display = "none";
+            discoveryThanks.style.display = "block";
+            discoveryThanks.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } catch (err) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+            alert("Something went wrong submitting the form. Please try again or email james@dataspore.net.");
+        }
+    });
+</script>
 
 </body>
 </html>
